@@ -1,0 +1,31 @@
+{
+  "name": "puszlauncher",
+  "version": "1.0.0",
+  "description": "PuszLauncher - launcher Minecrafta 1.21.4 (Fabric) z modami PUSZEKPLYT",
+  "author": "PUSZEKPLYT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "dependencies": {
+    "minecraft-launcher-core": "^3.18.2",
+    "msmc": "^5.0.5"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "pl.puszek.puszlauncher",
+    "productName": "PuszLauncher",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  }
+}

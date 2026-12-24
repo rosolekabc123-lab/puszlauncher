@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "puszmenu",
+  "version": "${version}",
+  "name": "PuszMenu",
+  "description": "Menu modułów pod prawym Shiftem (jak w Feather Client).",
+  "authors": ["PUSZEKPLYT"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.puszek.menu.PuszMenuClient"] },
+  "depends": { "fabricloader": ">=0.16.10", "minecraft": "1.21.4", "java": ">=21", "fabric-api": "*" }
+}

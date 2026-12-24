@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>PuszLauncher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+<header class="top">
+  <div class="brand"><span class="mark">P</span><b>Pusz<em>Launcher</em></b></div>
+  <nav class="tabs">
+    <button class="tab active" data-page="home">Graj</button>
+    <button class="tab" data-page="profiles">Profile</button>
+    <button class="tab" data-page="mods">Mody</button>
+    <button class="tab" data-page="server">Serwer</button>
+    <button class="tab" data-page="settings">Ustawienia</button>
+  </nav>
+  <button class="account" id="loginBtn"><span class="avatar" id="avatar">?</span><span><b id="accName">Zaloguj się</b><small id="accSub">konto Microsoft</small></span></button>
+</header>
+
+<main>
+  <section class="page active" id="page-home">
+    <div class="grid">
+      <div class="glass hero">
+        <div class="eyebrow">GOTOWY DO GRY</div>
+        <h1 id="heroTitle">Puszek 1.21.4</h1>
+        <div class="chips" id="chips"></div>
+        <div class="selectrow">
+          <label>Profil</label>
+          <select id="profileSelect"></select>
+        </div>
+        <button class="play" id="playBig"><span class="tri"></span><span id="playLabel">GRAJ</span></button>
+        <div class="sub" id="lastPlayed">—</div>
+      </div>
+      <div class="col">
+        <div class="glass srvcard">
+          <div class="eyebrow">SERWER</div>
+          <div class="srvhead"><div class="srvico">A</div><div><b id="srvName">anarchia.gg</b><small id="srvState"><i class="dot"></i> sprawdzam…</small></div></div>
+          <div class="meter"><div id="meterFill"></div></div>
+          <div class="meterlbl" id="meterLbl">—</div>
+          <button class="btn alt wide" id="joinBtn">Graj i dołącz do serwera</button>
+        </div>
+        <div class="glass stats">
+          <div><b id="stProfiles">0</b><small>profile</small></div>
+          <div><b id="stMods">0</b><small>mody</small></div>
+          <div><b id="stRam">4</b><small>GB RAM</small></div>
+        </div>
+      </div>
+    </div>
+    <h3 class="sec">Twoje profile</h3>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="page" id="page-profiles">
+    <h2>Profile</h2><div class="cards" id="cardsAll"></div>
+    <button class="btn main" id="addProfile">+ Nowy profil</button>
+  </section>
+
+  <section class="page" id="page-mods">
+    <h2>Mody</h2>
+    <p class="muted">Pliki <code>.jar</code> z folderu modów launchera są kopiowane do gry przy każdym starcie, razem z Fabric API.</p>
+    <div class="glass list" id="modList"></div>
+    <div class="row"><button class="btn main" id="openMods">Otwórz folder modów</button><button class="btn ghost" id="openGame">Folder gry</button></div>
+  </section>
+
+  <section class="page" id="page-server">
+    <h2>Serwer</h2>
+    <div class="glass form">
+      <label>Adres serwera<input id="srvInput" spellcheck="false"></label>
+      <label class="check"><input type="checkbox" id="autoJoin"> Automatycznie dołączaj po starcie gry</label>
+      <button class="btn main" id="saveServer">Zapisz</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-settings">
+    <h2>Ustawienia</h2>
+    <div class="glass form">
+      <label>Pamięć RAM: <b id="ramVal">4</b> GB<input type="range" id="ram" min="2" max="12" step="1"></label>
+      <label>Ścieżka do Javy 21 (puste = systemowa)<input id="javaPath" spellcheck="false" placeholder="C:\Program Files\Java\jdk-21\bin\javaw.exe"></label>
+      <div class="row"><button class="btn main" id="saveSettings">Zapisz</button><button class="btn ghost" id="logoutBtn">Wyloguj konto</button></div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="status" hidden><div class="bar"><div id="fill"></div></div><span id="statusText"></span></div>
+<script src="app.js"></script>
+</body>
+</html>
