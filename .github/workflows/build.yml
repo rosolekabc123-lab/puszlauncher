@@ -26,3 +26,18 @@ jobs:
       - run: gradle build
       - uses: actions/upload-artifact@v4
         with: { name: puszmenu-jar, path: puszmenu/build/libs/*.jar }
+  release:
+    needs: [launcher, menu]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: PuszLauncher v1.0.${{ github.run_number }}
+          files: |
+            out/PuszLauncher-exe/*.exe
+            out/puszmenu-jar/*.jar
