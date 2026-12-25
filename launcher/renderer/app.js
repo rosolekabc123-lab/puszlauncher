@@ -1,6 +1,12 @@
 // PuszLauncher - interfejs (wersja 2)
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
+function applyTheme(t) {
+  document.body.dataset.theme = t;
+  try { localStorage.setItem('theme', t); } catch {}
+  const sel = document.querySelector('#themeSel'); if (sel) sel.value = t;
+  if (S) render();
+}
 let S = null, runningId = null, selId = null, modCount = 0;
 
 function go(page) {
@@ -38,7 +44,7 @@ function render() {
   [`${p.loader} ${p.mc}`, `${S.settings.ramGb} GB RAM`, S.settings.autoJoin ? 'auto-dołączanie' : 'Java 21'].forEach((t) => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = t; $('#chips').appendChild(c); });
   const ps = $('#profileSelect'); ps.innerHTML = '';
   S.profiles.forEach((x) => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; o.selected = x.id === p.id; ps.appendChild(o); });
-  const b = $('#playBig'); b.classList.toggle('stop', running); $('#playLabel').textContent = running ? 'STOP' : 'LAUNCH';
+  const b = $('#playBig'); b.classList.toggle('stop', running); $('#playLabel').textContent = running ? 'STOP' : (document.body.dataset.theme === 'classic' ? 'PLAY' : 'LAUNCH');
   $('#lastPlayed').textContent = 'Ostatnio: ' + ago(p.lastPlayed);
   $('#srvName').textContent = S.settings.server; $('#srvInput').value = S.settings.server; $('#autoJoin').checked = !!S.settings.autoJoin;
   $('#ram').value = S.settings.ramGb; $('#ramVal').textContent = S.settings.ramGb; $('#javaPath').value = S.settings.javaPath || '';
@@ -54,6 +60,7 @@ async function start() {
 }
 let hideT;
 function toast(text, ms, s = {}) {
+  $('#sbText').textContent = text || 'Idle';
   const box = $('#status'); box.hidden = false; $('#statusText').textContent = text;
   $('#fill').style.width = s.total ? Math.round((s.current / s.total) * 100) + '%' : (s.state === 'running' ? '100%' : '15%');
   clearTimeout(hideT); if (ms) hideT = setTimeout(() => (box.hidden = true), ms);
@@ -68,6 +75,8 @@ async function loadMods() {
 $('#loginBtn').onclick = async () => { const r = await api.login(); if (!r.ok) toast('Logowanie nieudane: ' + r.error, 4000); await refresh(); };
 $('#logoutBtn').onclick = async () => { await api.logout(); await refresh(); };
 $('#playBig').onclick = start;
+$('#sbStop').onclick = () => api.stop();
+$('#themeSel').onchange = (e) => applyTheme(e.target.value);
 $('#profileSelect').onchange = (e) => { selId = e.target.value; render(); };
 $('#addProfile').onclick = async () => { const n = prompt('Nazwa profilu:', 'Nowy profil'); if (n) { await api.saveProfile({ name: n }); await refresh(); } };
 $('#openMods').onclick = () => api.openFolder('mods'); $('#openGame').onclick = () => api.openFolder('game');
@@ -84,4 +93,6 @@ async function checkServer() {
   const pl = st.players; $('#meterFill').style.width = pl && pl.max ? Math.min(100, (pl.online / pl.max) * 100) + '%' : '0';
   $('#meterLbl').textContent = pl ? `${pl.online} / ${pl.max} graczy` : '—';
 }
+let saved = 'retro'; try { saved = localStorage.getItem('theme') || 'retro'; } catch {}
+applyTheme(saved);
 refresh().then(async () => { await loadMods(); render(); checkServer(); });

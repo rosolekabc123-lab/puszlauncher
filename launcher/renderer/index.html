@@ -16,12 +16,12 @@
 
 <div class="shell">
   <nav class="rail">
-    <button class="tab active" data-page="home" title="Graj"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
-    <button class="tab" data-page="profiles" title="Profile"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h4v6H7zM13 9h5M13 12h5M13 15h3"/></svg></button>
-    <button class="tab" data-page="mods" title="Mody"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button>
-    <button class="tab" data-page="server" title="Serwer"><svg viewBox="0 0 24 24"><path d="M4 5h16v5H4zM4 14h16v5H4zM7 7.5h.01M7 16.5h.01"/></svg></button>
+    <button class="tab active" data-page="home" title="Graj"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><span class="lbl">Graj</span></button>
+    <button class="tab" data-page="profiles" title="Profile"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h4v6H7zM13 9h5M13 12h5M13 15h3"/></svg><span class="lbl">Profile</span></button>
+    <button class="tab" data-page="mods" title="Mody"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="lbl">Mody</span></button>
+    <button class="tab" data-page="server" title="Serwer"><svg viewBox="0 0 24 24"><path d="M4 5h16v5H4zM4 14h16v5H4zM7 7.5h.01M7 16.5h.01"/></svg><span class="lbl">Serwer</span></button>
     <div class="grow"></div>
-    <button class="tab" data-page="settings" title="Ustawienia"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+    <button class="tab" data-page="settings" title="Ustawienia"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="lbl">Ustawienia</span></button>
   </nav>
 
   <main>
@@ -72,6 +72,7 @@
       <div class="box form">
         <label>Pamięć RAM: <b id="ramVal">4</b> GB<input type="range" id="ram" min="2" max="12" step="1"></label>
         <label>Ścieżka do Javy 21 (puste = systemowa)<input id="javaPath" spellcheck="false" placeholder="C:\Program Files\Java\jdk-21\bin\javaw.exe"></label>
+        <label>Motyw<select id="themeSel"><option value="retro">Retro (siatka)</option><option value="classic">Classic (jak launcher Minecrafta)</option><option value="aurora">Aurora (fiolet i turkus)</option><option value="ember">Ember (pomarańcz)</option></select></label>
         <div class="row"><button class="btn" id="saveSettings">ZAPISZ</button><button class="btn ghost" id="logoutBtn">WYLOGUJ KONTO</button></div>
       </div>
     </section>
@@ -86,6 +87,7 @@
     <div class="cards mini" id="cards"></div>
   </aside>
 </div>
+<div class="statusbar"><div class="sb" id="sbText">Idle</div><button id="sbStop" title="Zatrzymaj grę">✕</button></div>
 <div class="toast" id="status" hidden><div class="bar"><div id="fill"></div></div><span id="statusText"></span></div>
 <script src="app.js"></script>
 </body>
