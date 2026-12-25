@@ -18,7 +18,7 @@ function cardsInto(box) {
   S.profiles.forEach((p) => {
     const el = document.createElement('div');
     el.className = 'card' + (p.id === sel().id ? ' sel' : '') + (p.id === runningId ? ' run' : '');
-    el.innerHTML = '<div class="ico">▣</div><b></b><small></small>';
+    el.innerHTML = '<div class="ico">▣</div><div><b></b><small></small></div>';
     el.querySelector('b').textContent = p.name;
     el.querySelector('small').textContent = `${p.loader} ${p.mc} · ${ago(p.lastPlayed)}`;
     el.onclick = () => { selId = p.id; render(); };
@@ -27,15 +27,18 @@ function cardsInto(box) {
 }
 function render() {
   const p = sel(), name = S.account && S.account.name, running = runningId !== null;
-  $('#accName').textContent = name || 'Zaloguj się';
+  $('#accName').textContent = name || 'DODAJ KONTO';
   $('#accSub').textContent = name ? 'konto Microsoft' : 'konto Microsoft';
   $('#avatar').textContent = name ? name[0].toUpperCase() : '?';
   $('#heroTitle').textContent = p.name;
+  $('#stageName').textContent = name ? name.toUpperCase() : 'BRAK KONTA';
+  $('#instLabel').textContent = 'PROFILE: ' + S.profiles.length;
+  $('#newsSrv').textContent = S.settings.server; $('#miniPlayers').textContent = S.settings.server;
   $('#chips').innerHTML = '';
   [`${p.loader} ${p.mc}`, `${S.settings.ramGb} GB RAM`, S.settings.autoJoin ? 'auto-dołączanie' : 'Java 21'].forEach((t) => { const c = document.createElement('span'); c.className = 'chip'; c.textContent = t; $('#chips').appendChild(c); });
   const ps = $('#profileSelect'); ps.innerHTML = '';
   S.profiles.forEach((x) => { const o = document.createElement('option'); o.value = x.id; o.textContent = x.name; o.selected = x.id === p.id; ps.appendChild(o); });
-  const b = $('#playBig'); b.classList.toggle('stop', running); $('#playLabel').textContent = running ? 'STOP' : 'GRAJ';
+  const b = $('#playBig'); b.classList.toggle('stop', running); $('#playLabel').textContent = running ? 'STOP' : 'LAUNCH';
   $('#lastPlayed').textContent = 'Ostatnio: ' + ago(p.lastPlayed);
   $('#srvName').textContent = S.settings.server; $('#srvInput').value = S.settings.server; $('#autoJoin').checked = !!S.settings.autoJoin;
   $('#ram').value = S.settings.ramGb; $('#ramVal').textContent = S.settings.ramGb; $('#javaPath').value = S.settings.javaPath || '';
@@ -66,7 +69,6 @@ $('#loginBtn').onclick = async () => { const r = await api.login(); if (!r.ok) t
 $('#logoutBtn').onclick = async () => { await api.logout(); await refresh(); };
 $('#playBig').onclick = start;
 $('#profileSelect').onchange = (e) => { selId = e.target.value; render(); };
-$('#joinBtn').onclick = async () => { await api.saveSettings({ autoJoin: true }); await refresh(); start(); };
 $('#addProfile').onclick = async () => { const n = prompt('Nazwa profilu:', 'Nowy profil'); if (n) { await api.saveProfile({ name: n }); await refresh(); } };
 $('#openMods').onclick = () => api.openFolder('mods'); $('#openGame').onclick = () => api.openFolder('game');
 $('#ram').oninput = (e) => ($('#ramVal').textContent = e.target.value);
@@ -78,6 +80,7 @@ api.on('log', (m) => console.log(m));
 async function checkServer() {
   const st = await api.serverStatus(S.settings.server);
   $('#srvState').innerHTML = `<i class="dot ${st.online ? 'on' : 'off'}"></i> ${st.online ? 'Online' : 'Offline'}`;
+  $('#newsState').textContent = st.online ? 'Online' + (st.players ? ` · ${st.players.online}/${st.players.max} graczy` : '') : 'Offline';
   const pl = st.players; $('#meterFill').style.width = pl && pl.max ? Math.min(100, (pl.online / pl.max) * 100) + '%' : '0';
   $('#meterLbl').textContent = pl ? `${pl.online} / ${pl.max} graczy` : '—';
 }

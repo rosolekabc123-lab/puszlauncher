@@ -7,83 +7,85 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="aurora"><i></i><i></i><i></i></div>
 <header class="top">
-  <div class="brand"><span class="mark">P</span><b>Pusz<em>Launcher</em></b></div>
-  <nav class="tabs">
-    <button class="tab active" data-page="home">Graj</button>
-    <button class="tab" data-page="profiles">Profile</button>
-    <button class="tab" data-page="mods">Mody</button>
-    <button class="tab" data-page="server">Serwer</button>
-    <button class="tab" data-page="settings">Ustawienia</button>
-  </nav>
-  <button class="account" id="loginBtn"><span class="avatar" id="avatar">?</span><span><b id="accName">Zaloguj się</b><small id="accSub">konto Microsoft</small></span></button>
+  <div class="brand"><span class="bolt">P</span><div><b>PUSZLAUNCHER</b><small id="srvMini"><i class="dot on"></i> <span id="miniPlayers">anarchia.gg</span></small></div></div>
+  <div class="grow"></div>
+  <button class="pill" id="instBtn"><span id="instLabel">PROFILE: 1</span></button>
+  <button class="pill acc" id="loginBtn"><span class="avatar" id="avatar">?</span><span><b id="accName">DODAJ KONTO</b><small id="accSub">konto Microsoft</small></span><em>▾</em></button>
 </header>
 
-<main>
-  <section class="page active" id="page-home">
-    <div class="grid">
-      <div class="glass hero">
-        <div class="eyebrow">GOTOWY DO GRY</div>
-        <h1 id="heroTitle">Puszek 1.21.4</h1>
-        <div class="chips" id="chips"></div>
-        <div class="selectrow">
-          <label>Profil</label>
-          <select id="profileSelect"></select>
+<div class="shell">
+  <nav class="rail">
+    <button class="tab active" data-page="home" title="Graj"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
+    <button class="tab" data-page="profiles" title="Profile"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h4v6H7zM13 9h5M13 12h5M13 15h3"/></svg></button>
+    <button class="tab" data-page="mods" title="Mody"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button>
+    <button class="tab" data-page="server" title="Serwer"><svg viewBox="0 0 24 24"><path d="M4 5h16v5H4zM4 14h16v5H4zM7 7.5h.01M7 16.5h.01"/></svg></button>
+    <div class="grow"></div>
+    <button class="tab" data-page="settings" title="Ustawienia"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+  </nav>
+
+  <main>
+    <section class="page active" id="page-home">
+      <div class="stage">
+        <div class="horizon"></div><div class="floor"></div>
+        <div class="stage-in">
+          <h1 id="stageName">BRAK KONTA</h1>
+          <svg class="hero-skin" viewBox="0 0 16 32" shape-rendering="crispEdges" aria-hidden="true">
+            <rect x="4" y="0" width="8" height="8" fill="#e8b98c"/><rect x="3" y="0" width="10" height="3" fill="#f4f6ff"/><rect x="3" y="3" width="1" height="3" fill="#f4f6ff"/><rect x="12" y="3" width="1" height="3" fill="#f4f6ff"/>
+            <rect x="5" y="4" width="2" height="2" fill="#10183a"/><rect x="9" y="4" width="2" height="2" fill="#10183a"/><rect x="6" y="6" width="4" height="1" fill="#b8704f"/>
+            <rect x="4" y="8" width="8" height="12" fill="#ff8a1f"/><rect x="6" y="8" width="4" height="2" fill="#e8b98c"/><rect x="5" y="14" width="6" height="3" fill="#e0701a"/>
+            <rect x="0" y="8" width="4" height="12" fill="#ff8a1f"/><rect x="12" y="8" width="4" height="12" fill="#ff8a1f"/><rect x="0" y="18" width="4" height="2" fill="#e8b98c"/><rect x="12" y="18" width="4" height="2" fill="#e8b98c"/>
+            <rect x="4" y="20" width="4" height="12" fill="#2a3a8c"/><rect x="8" y="20" width="4" height="12" fill="#22317a"/><rect x="4" y="30" width="4" height="2" fill="#10183a"/><rect x="8" y="30" width="4" height="2" fill="#10183a"/>
+          </svg>
+          <div class="wm" id="lastPlayed">—</div>
+          <div class="launch">
+            <button class="go" id="playBig"><b id="playLabel">LAUNCH</b><small id="heroTitle">Puszek 1.21.4</small></button>
+            <select id="profileSelect" title="Wybierz profil"></select>
+          </div>
+          <div class="chips" id="chips"></div>
         </div>
-        <button class="play" id="playBig"><span class="tri"></span><span id="playLabel">GRAJ</span></button>
-        <div class="sub" id="lastPlayed">—</div>
       </div>
-      <div class="col">
-        <div class="glass srvcard">
-          <div class="eyebrow">SERWER</div>
-          <div class="srvhead"><div class="srvico">A</div><div><b id="srvName">anarchia.gg</b><small id="srvState"><i class="dot"></i> sprawdzam…</small></div></div>
-          <div class="meter"><div id="meterFill"></div></div>
-          <div class="meterlbl" id="meterLbl">—</div>
-          <button class="btn alt wide" id="joinBtn">Graj i dołącz do serwera</button>
-        </div>
-        <div class="glass stats">
-          <div><b id="stProfiles">0</b><small>profile</small></div>
-          <div><b id="stMods">0</b><small>mody</small></div>
-          <div><b id="stRam">4</b><small>GB RAM</small></div>
-        </div>
+      <!-- elementy używane przez logikę, ukryte wizualnie na ekranie głównym -->
+      <div class="hidden"><div id="stProfiles"></div><div id="stMods"></div><div id="stRam"></div><div id="srvName"></div><div id="srvState"></div><div id="meterFill"></div><div id="meterLbl"></div></div>
+    </section>
+
+    <section class="page" id="page-profiles">
+      <h2>PROFILE</h2><div class="cards" id="cardsAll"></div>
+      <button class="btn" id="addProfile">+ NOWY PROFIL</button>
+    </section>
+    <section class="page" id="page-mods">
+      <h2>MODY</h2>
+      <p class="muted">Pliki <code>.jar</code> z folderu modów są kopiowane do gry przy każdym starcie, razem z Fabric API.</p>
+      <div class="box list" id="modList"></div>
+      <div class="row"><button class="btn" id="openMods">OTWÓRZ FOLDER MODÓW</button><button class="btn ghost" id="openGame">FOLDER GRY</button></div>
+    </section>
+    <section class="page" id="page-server">
+      <h2>SERWER</h2>
+      <div class="box form">
+        <label>Adres serwera<input id="srvInput" spellcheck="false"></label>
+        <label class="check"><input type="checkbox" id="autoJoin"> Automatycznie dołączaj po starcie gry</label>
+        <button class="btn" id="saveServer">ZAPISZ</button>
       </div>
-    </div>
-    <h3 class="sec">Twoje profile</h3>
-    <div class="cards" id="cards"></div>
-  </section>
+    </section>
+    <section class="page" id="page-settings">
+      <h2>USTAWIENIA</h2>
+      <div class="box form">
+        <label>Pamięć RAM: <b id="ramVal">4</b> GB<input type="range" id="ram" min="2" max="12" step="1"></label>
+        <label>Ścieżka do Javy 21 (puste = systemowa)<input id="javaPath" spellcheck="false" placeholder="C:\Program Files\Java\jdk-21\bin\javaw.exe"></label>
+        <div class="row"><button class="btn" id="saveSettings">ZAPISZ</button><button class="btn ghost" id="logoutBtn">WYLOGUJ KONTO</button></div>
+      </div>
+    </section>
+  </main>
 
-  <section class="page" id="page-profiles">
-    <h2>Profile</h2><div class="cards" id="cardsAll"></div>
-    <button class="btn main" id="addProfile">+ Nowy profil</button>
-  </section>
-
-  <section class="page" id="page-mods">
-    <h2>Mody</h2>
-    <p class="muted">Pliki <code>.jar</code> z folderu modów launchera są kopiowane do gry przy każdym starcie, razem z Fabric API.</p>
-    <div class="glass list" id="modList"></div>
-    <div class="row"><button class="btn main" id="openMods">Otwórz folder modów</button><button class="btn ghost" id="openGame">Folder gry</button></div>
-  </section>
-
-  <section class="page" id="page-server">
-    <h2>Serwer</h2>
-    <div class="glass form">
-      <label>Adres serwera<input id="srvInput" spellcheck="false"></label>
-      <label class="check"><input type="checkbox" id="autoJoin"> Automatycznie dołączaj po starcie gry</label>
-      <button class="btn main" id="saveServer">Zapisz</button>
-    </div>
-  </section>
-
-  <section class="page" id="page-settings">
-    <h2>Ustawienia</h2>
-    <div class="glass form">
-      <label>Pamięć RAM: <b id="ramVal">4</b> GB<input type="range" id="ram" min="2" max="12" step="1"></label>
-      <label>Ścieżka do Javy 21 (puste = systemowa)<input id="javaPath" spellcheck="false" placeholder="C:\Program Files\Java\jdk-21\bin\javaw.exe"></label>
-      <div class="row"><button class="btn main" id="saveSettings">Zapisz</button><button class="btn ghost" id="logoutBtn">Wyloguj konto</button></div>
-    </div>
-  </section>
-</main>
-
+  <aside class="news">
+    <div class="nh">▤ AKTUALNOŚCI</div>
+    <div class="tile t1"><span>MASZYNA</span><b>KOPIARKA ITEMÓW</b><small>Shulker + lejek + skrzynia + dźwignia</small></div>
+    <div class="tile t2"><span>SERWER</span><b id="newsSrv">anarchia.gg</b><small id="newsState">sprawdzam…</small></div>
+    <div class="tile t3"><span>MOD</span><b>PUSZMENU</b><small>Prawy Shift otwiera menu modułów</small></div>
+    <div class="nh">▣ TWOJE PROFILE</div>
+    <div class="cards mini" id="cards"></div>
+  </aside>
+</div>
 <div class="toast" id="status" hidden><div class="bar"><div id="fill"></div></div><span id="statusText"></span></div>
 <script src="app.js"></script>
 </body>
