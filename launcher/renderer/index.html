@@ -18,6 +18,7 @@
   <nav class="rail">
     <button class="tab active" data-page="home" title="Graj"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg><span class="lbl">Graj</span></button>
     <button class="tab" data-page="profiles" title="Profile"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 9h4v6H7zM13 9h5M13 12h5M13 15h3"/></svg><span class="lbl">Profile</span></button>
+    <button class="tab" data-page="wardrobe" title="Szafa"><svg viewBox="0 0 24 24"><path d="M12 3a2 2 0 0 1 2 2c0 1-1 1.5-2 2v1M3 18l9-9 9 9z"/></svg><span class="lbl">Szafa</span></button>
     <button class="tab" data-page="mods" title="Mody"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="lbl">Mody</span></button>
     <button class="tab" data-page="server" title="Serwer"><svg viewBox="0 0 24 24"><path d="M4 5h16v5H4zM4 14h16v5H4zM7 7.5h.01M7 16.5h.01"/></svg><span class="lbl">Serwer</span></button>
     <div class="grow"></div>
@@ -53,6 +54,27 @@
     <section class="page" id="page-profiles">
       <h2>PROFILE</h2><div class="cards" id="cardsAll"></div>
       <button class="btn" id="addProfile">+ NOWY PROFIL</button>
+      <div class="box imp">
+        <b>IMPORTUJ Z INNEGO LAUNCHERA</b>
+        <p class="muted">Oficjalny launcher, TLauncher, Prism Launcher, MultiMC. Importuję nazwę, wersję gry i pamięć RAM.</p>
+        <div id="importList"></div>
+        <div class="row"><button class="btn" id="importScan">SZUKAJ PROFILI</button><button class="btn ghost" id="importPick">WSKAŻ FOLDER…</button><label class="check"><input type="checkbox" id="importMods" checked> kopiuj też mody (.jar)</label></div>
+        <div class="muted" id="importMsg"></div>
+      </div>
+    </section>
+    <section class="page" id="page-wardrobe">
+      <h2>SZAFA</h2>
+      <div class="wardrobe">
+        <div class="box wd-prev"><canvas id="skinPrev" width="16" height="32"></canvas><b id="skinPrevName">—</b><small id="skinPrevInfo">Skin na koncie: sprawdzam…</small></div>
+        <div class="wd-side">
+          <div class="row"><button class="btn" id="skinAdd">+ DODAJ SKIN (PNG)</button></div>
+          <div class="row"><input id="skinNick" class="inp" placeholder="nick gracza, np. Notch" spellcheck="false"><button class="btn ghost" id="skinFromName">POBIERZ Z NICKU</button></div>
+          <div class="skins" id="skinList"></div>
+          <div class="row"><label class="check"><input type="radio" name="skinVar" value="classic" checked> Klasyczny (Steve)</label><label class="check"><input type="radio" name="skinVar" value="slim"> Smukły (Alex)</label></div>
+          <div class="row"><button class="btn" id="skinApply">ZASTOSUJ NA KONCIE</button><button class="btn ghost" id="skinDel">USUN Z SZAFY</button></div>
+          <div class="muted" id="skinMsg"></div>
+        </div>
+      </div>
     </section>
     <section class="page" id="page-mods">
       <h2>MODY</h2>
@@ -80,7 +102,7 @@
   </main>
 
   <aside class="news">
-    <div class="nh">▤ AKTUALNOŚCI</div>
+    <div class="nh">▤ NEWSY</div>
     <div class="tile t1"><span>MASZYNA</span><b>KOPIARKA ITEMÓW</b><small>Shulker + lejek + skrzynia + dźwignia</small></div>
     <div class="tile t2"><span>SERWER</span><b id="newsSrv">anarchia.gg</b><small id="newsState">sprawdzam…</small></div>
     <div class="tile t3"><span>MOD</span><b>PUSZMENU</b><small>Prawy Shift otwiera menu modułów</small></div>

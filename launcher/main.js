@@ -1,9 +1,10 @@
 // PuszLauncher - proces główny (Electron)
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { Client } = require('minecraft-launcher-core');
 const { Auth } = require('msmc');
+const lib = require('./lib');
 
 const DATA = path.join(app.getPath('userData'));
 const GAME = path.join(DATA, 'game');
@@ -86,7 +87,7 @@ async function play(profileId) {
     const opts = {
       authorization: mclcAuth, root: GAME,
       version: { number: p.mc, type: 'release', custom },
-      memory: { max: `${cfg.settings.ramGb}G`, min: '1G' },
+      memory: { max: `${p.ramGb || cfg.settings.ramGb}G`, min: '1G' },
     };
     if (cfg.settings.javaPath) opts.javaPath = cfg.settings.javaPath;
     if (cfg.settings.autoJoin) opts.quickPlay = { type: 'multiplayer', identifier: cfg.settings.server };
@@ -138,6 +139,78 @@ ipcMain.handle('serverStatus', async (_e, host) => {
   try { const j = await getJson('https://api.mcsrvstat.us/3/' + encodeURIComponent(host)); return { online: !!j.online, players: j.players || null, motd: j.motd && j.motd.clean && j.motd.clean[0] }; }
   catch { return { online: false }; }
 });
+
+
+// ===== SZAFA (skiny) =====
+const SKINS = path.join(DATA, 'skins');
+const SKIN_INDEX = path.join(SKINS, 'index.json');
+const skinList = () => { try { return JSON.parse(fs.readFileSync(SKIN_INDEX, 'utf8')); } catch { return []; } };
+const skinSave = (l) => { fs.mkdirSync(SKINS, { recursive: true }); fs.writeFileSync(SKIN_INDEX, JSON.stringify(l, null, 2)); };
+const toUrl = (id) => 'data:image/png;base64,' + fs.readFileSync(path.join(SKINS, id + '.png')).toString('base64');
+const skinView = (e) => ({ ...e, dataUrl: toUrl(e.id) });
+function skinStore(buf, name, variant) {
+  const info = lib.pngInfo(buf); if (!info.ok) throw new Error(info.error);
+  fs.mkdirSync(SKINS, { recursive: true });
+  const id = 's' + Date.now() + Math.floor(Math.random() * 1000);
+  fs.writeFileSync(path.join(SKINS, id + '.png'), buf);
+  const l = skinList(); const e = { id, name, variant: variant || 'classic' }; l.push(e); skinSave(l);
+  return skinView(e);
+}
+async function fetchBuf(url, opts) { const r = await fetch(url, opts); if (!r.ok) throw new Error(url.split('?')[0] + ' -> HTTP ' + r.status); return Buffer.from(await r.arrayBuffer()); }
+const bearer = () => { if (!mclcAuth || !mclcAuth.access_token) throw new Error('Najpierw zaloguj się kontem Microsoft.'); return { Authorization: 'Bearer ' + mclcAuth.access_token }; };
+const wrap = (fn) => async (...a) => { try { return { ok: true, ...(await fn(...a)) }; } catch (e) { return { ok: false, error: String((e && e.message) || e) }; } };
+
+ipcMain.handle('skinsList', () => skinList().filter((e) => fs.existsSync(path.join(SKINS, e.id + '.png'))).map(skinView));
+ipcMain.handle('skinCurrent', wrap(async () => {
+  const prof = await (await fetch('https://api.minecraftservices.com/minecraft/profile', { headers: bearer() })).json();
+  const s = (prof.skins || []).find((x) => x.state === 'ACTIVE'); if (!s) return { skin: null };
+  const buf = await fetchBuf(s.url);
+  return { skin: { dataUrl: 'data:image/png;base64,' + buf.toString('base64'), variant: String(s.variant || 'CLASSIC').toLowerCase() === 'slim' ? 'slim' : 'classic' } };
+}));
+ipcMain.handle('skinPick', wrap(async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Wybierz skin (PNG 64x64)', properties: ['openFile'], filters: [{ name: 'Skin PNG', extensions: ['png'] }] });
+  if (r.canceled || !r.filePaths[0]) return { canceled: true };
+  return { skin: skinStore(fs.readFileSync(r.filePaths[0]), path.basename(r.filePaths[0], '.png'), 'classic') };
+}));
+ipcMain.handle('skinFromName', wrap(async (_e, name) => {
+  name = String(name || '').trim(); if (!/^\w{3,16}$/.test(name)) throw new Error('Nieprawidłowy nick (3-16 znaków: litery, cyfry, _).');
+  const idj = await (await fetch('https://api.minecraftservices.com/minecraft/profile/lookup/name/' + encodeURIComponent(name))).json();
+  if (!idj.id) throw new Error('Nie znaleziono gracza ' + name);
+  const sp = await (await fetch('https://sessionserver.mojang.com/session/minecraft/profile/' + idj.id)).json();
+  const tex = JSON.parse(Buffer.from(sp.properties.find((p) => p.name === 'textures').value, 'base64').toString('utf8')).textures;
+  if (!tex.SKIN) throw new Error('Ten gracz nie ma własnego skina.');
+  const variant = tex.SKIN.metadata && tex.SKIN.metadata.model === 'slim' ? 'slim' : 'classic';
+  return { skin: skinStore(await fetchBuf(tex.SKIN.url), idj.name, variant) };
+}));
+ipcMain.handle('skinDelete', (_e, id) => { skinSave(skinList().filter((e) => e.id !== id)); try { fs.unlinkSync(path.join(SKINS, id + '.png')); } catch {} return true; });
+ipcMain.handle('skinApply', wrap(async (_e, id, variant) => {
+  const e = skinList().find((x) => x.id === id); if (!e) throw new Error('Nie ma takiego skina w szafie.');
+  const v = variant === 'slim' ? 'slim' : 'classic';
+  const fd = new FormData(); fd.append('variant', v);
+  fd.append('file', new Blob([fs.readFileSync(path.join(SKINS, id + '.png'))], { type: 'image/png' }), 'skin.png');
+  const r = await fetch('https://api.minecraftservices.com/minecraft/profile/skins', { method: 'POST', headers: bearer(), body: fd });
+  if (!r.ok) throw new Error('Mojang odrzucił zmianę skina (HTTP ' + r.status + '). Spróbuj za chwilę.');
+  const l = skinList(); const i = l.findIndex((x) => x.id === id); if (i >= 0) { l[i].variant = v; skinSave(l); }
+  return {};
+}));
+
+// ===== IMPORT PROFILI Z INNYCH LAUNCHERÓW =====
+ipcMain.handle('importScan', () => lib.scanKnown());
+ipcMain.handle('importPick', wrap(async () => {
+  const r = await dialog.showOpenDialog(win, { title: 'Wskaż folder launchera lub instancji', properties: ['openDirectory'] });
+  if (r.canceled || !r.filePaths[0]) return { canceled: true, items: [] };
+  const items = lib.scanFolder(r.filePaths[0]);
+  if (!items.length) throw new Error('W tym folderze nie znalazłem profili (szukam launcher_profiles.json albo instancji Prism/MultiMC).');
+  return { items };
+}));
+ipcMain.handle('importProfile', wrap(async (_e, item, copyMods) => {
+  const p = { id: 'i' + Date.now(), name: item.name, mc: item.mc || MC_VERSION, loader: 'Fabric', lastPlayed: null, importedFrom: item.source };
+  if (item.ramGb) p.ramGb = item.ramGb;
+  cfg.profiles.push(p); save();
+  const mods = copyMods && item.gameDir ? lib.copyJars(item.gameDir, MODS_DIR) : 0;
+  const warn = item.loader && item.loader !== 'Fabric' ? `Uwaga: oryginalny profil używa ${item.loader}. PuszLauncher uruchamia grę z Fabricem, więc mody ${item.loader} nie zadziałają.` : '';
+  return { profiles: cfg.profiles, mods, warn };
+}));
 
 app.whenReady().then(() => {
   win = new BrowserWindow({

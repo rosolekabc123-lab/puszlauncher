@@ -13,6 +13,7 @@ function go(page) {
   $$('.page').forEach((p) => p.classList.toggle('active', p.id === 'page-' + page));
   $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.page === page));
   if (page === 'mods') loadMods();
+  if (page === 'wardrobe') loadWardrobe();
 }
 $$('.tab').forEach((t) => t.addEventListener('click', () => go(t.dataset.page)));
 
@@ -96,3 +97,87 @@ async function checkServer() {
 let saved = 'retro'; try { saved = localStorage.getItem('theme') || 'retro'; } catch {}
 applyTheme(saved);
 refresh().then(async () => { await loadMods(); render(); checkServer(); });
+
+
+// ===== Szafa =====
+function drawSkin(cv, url, slim) {
+  const img = new Image();
+  img.onload = () => {
+    const c = cv.getContext('2d'); c.clearRect(0, 0, 16, 32); c.imageSmoothingEnabled = false;
+    const legacy = img.height === 32, aw = slim ? 3 : 4;
+    const px = (sx, sy, sw, sh, dx, dy, flip) => {
+      if (flip) { c.save(); c.translate(dx + sw, dy); c.scale(-1, 1); c.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh); c.restore(); }
+      else c.drawImage(img, sx, sy, sw, sh, dx, dy, sw, sh);
+    };
+    px(8, 8, 8, 8, 4, 0); px(20, 20, 8, 12, 4, 8);
+    px(44, 20, aw, 12, 4 - aw, 8); px(legacy ? 44 : 36, legacy ? 20 : 52, aw, 12, 12, 8, legacy);
+    px(4, 20, 4, 12, 4, 20); px(legacy ? 4 : 20, legacy ? 20 : 52, 4, 12, 8, 20, legacy);
+    px(40, 8, 8, 8, 4, 0);
+    if (!legacy) { px(20, 36, 8, 12, 4, 8); px(44, 36, aw, 12, 4 - aw, 8); px(52, 52, aw, 12, 12, 8); px(4, 36, 4, 12, 4, 20); px(4, 52, 4, 12, 8, 20); }
+  };
+  img.src = url;
+}
+let skins = [], skinSel = null;
+const skinMsg = (t, ok) => { const m = $('#skinMsg'); m.textContent = t || ''; m.className = 'muted ' + (t ? (ok ? 'okmsg' : 'err') : ''); };
+function skinVariant() { return (document.querySelector('input[name=skinVar]:checked') || {}).value || 'classic'; }
+function renderSkins() {
+  const box = $('#skinList'); box.innerHTML = '';
+  if (!skins.length) box.innerHTML = '<div class="muted">Szafa jest pusta - dodaj plik PNG albo pobierz skin z nicku.</div>';
+  skins.forEach((s) => {
+    const el = document.createElement('div'); el.className = 'skin' + (s.id === skinSel ? ' sel' : '');
+    el.innerHTML = '<canvas width="16" height="32"></canvas><span></span>'; el.lastChild.textContent = s.name;
+    drawSkin(el.firstChild, s.dataUrl, s.variant === 'slim');
+    el.onclick = () => { skinSel = s.id; document.querySelector(`input[name=skinVar][value=${s.variant === 'slim' ? 'slim' : 'classic'}]`).checked = true; renderSkins(); previewSel(); };
+    box.appendChild(el);
+  });
+}
+function previewSel() {
+  const s = skins.find((x) => x.id === skinSel); if (!s) return;
+  drawSkin($('#skinPrev'), s.dataUrl, skinVariant() === 'slim'); $('#skinPrevName').textContent = s.name;
+}
+async function loadWardrobe() {
+  skins = await api.skinsList(); if (!skins.find((x) => x.id === skinSel)) skinSel = skins[0] ? skins[0].id : null;
+  renderSkins(); previewSel();
+  const cur = await api.skinCurrent();
+  $('#skinPrevInfo').textContent = cur.ok ? (cur.skin ? 'Skin na koncie: ' + (cur.skin.variant === 'slim' ? 'smukły' : 'klasyczny') : 'Konto nie ma własnego skina.') : cur.error;
+  if (cur.ok && cur.skin && !skinSel) { drawSkin($('#skinPrev'), cur.skin.dataUrl, cur.skin.variant === 'slim'); $('#skinPrevName').textContent = 'Aktualny skin'; }
+}
+$('#skinAdd').onclick = async () => { const r = await api.skinPick(); if (!r.ok) return skinMsg(r.error, false); if (r.canceled) return; skinSel = r.skin.id; skinMsg('Dodano do szafy.', true); loadWardrobe(); };
+$('#skinFromName').onclick = async () => { const r = await api.skinFromName($('#skinNick').value); if (!r.ok) return skinMsg(r.error, false); skinSel = r.skin.id; $('#skinNick').value = ''; skinMsg('Pobrano skin gracza ' + r.skin.name + '.', true); loadWardrobe(); };
+$('#skinDel').onclick = async () => { if (skinSel) { await api.skinDelete(skinSel); skinSel = null; skinMsg('Usunięto z szafy.', true); loadWardrobe(); } };
+$('#skinApply').onclick = async () => {
+  if (!skinSel) return skinMsg('Najpierw wybierz skin z szafy.', false);
+  skinMsg('Wysyłam skin do Mojangu…', true);
+  const r = await api.skinApply(skinSel, skinVariant());
+  skinMsg(r.ok ? 'Skin zmieniony na koncie. W grze zobaczysz go po ponownym wejściu na serwer.' : r.error, r.ok);
+  if (r.ok) loadWardrobe();
+};
+$$('input[name=skinVar]').forEach((i) => (i.onchange = previewSel));
+
+// ===== Import profili =====
+let importItems = [];
+function renderImport() {
+  const box = $('#importList'); box.innerHTML = '';
+  importItems.forEach((it) => {
+    const el = document.createElement('div'); el.className = 'card';
+    el.innerHTML = '<div class="ico">⤓</div><div class="grow"><b></b><small></small></div>';
+    el.querySelector('b').textContent = it.name;
+    el.querySelector('small').textContent = `${it.source} · ${it.loader} ${it.mc || '?'}${it.ramGb ? ' · ' + it.ramGb + ' GB' : ''}`;
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'IMPORTUJ';
+    b.onclick = async () => {
+      const r = await api.importProfile(it, $('#importMods').checked);
+      $('#importMsg').className = 'muted ' + (r.ok ? 'okmsg' : 'err');
+      $('#importMsg').textContent = r.ok ? `Zaimportowano „${it.name}”${r.mods ? ', skopiowano modów: ' + r.mods : ''}. ${r.warn}` : r.error;
+      if (r.ok) { b.disabled = true; b.textContent = 'GOTOWE'; await refresh(); }
+    };
+    el.appendChild(b); box.appendChild(el);
+  });
+}
+$('#importScan').onclick = async () => {
+  importItems = await api.importScan(); renderImport();
+  $('#importMsg').className = 'muted'; $('#importMsg').textContent = importItems.length ? `Znalezione profile: ${importItems.length}.` : 'Nie znalazłem profili w typowych miejscach. Użyj „Wskaż folder…”.';
+};
+$('#importPick').onclick = async () => {
+  const r = await api.importPick(); if (!r.ok) { $('#importMsg').className = 'muted err'; return ($('#importMsg').textContent = r.error); }
+  if (r.canceled) return; importItems = r.items; renderImport(); $('#importMsg').className = 'muted'; $('#importMsg').textContent = `Znalezione profile: ${r.items.length}.`;
+};
