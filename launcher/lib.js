@@ -82,4 +82,22 @@ function pngInfo(buf) {
   if (w !== 64 || (h !== 64 && h !== 32)) return { ok: false, error: `Skin musi mieć 64x64 lub 64x32 piksele (ten ma ${w}x${h}).` };
   return { ok: true, w, h };
 }
-module.exports = { scanOfficial, scanInstance, scanInstancesDir, scanFolder, scanKnown, copyJars, pngInfo, parseMc, loaderOf, xmx };
+// Linki YouTube/Spotify -> adres osadzonego odtwarzacza (tylko zaufane domeny, ścisła walidacja identyfikatorów).
+function musicEmbed(input) {
+  let u; try { u = new URL(String(input).trim()); } catch { return null; }
+  if (u.protocol !== 'https:') return null;
+  const h = u.hostname.replace(/^(www|m|music)\./, '');
+  const id11 = /^[\w-]{11}$/, listId = /^[\w-]{10,64}$/;
+  if (h === 'youtube.com' || h === 'youtu.be') {
+    const list = u.searchParams.get('list'), v = h === 'youtu.be' ? u.pathname.slice(1) : u.searchParams.get('v');
+    if (list && listId.test(list)) return { kind: 'youtube', url: `https://www.youtube.com/embed/videoseries?list=${list}&autoplay=1` };
+    if (v && id11.test(v)) return { kind: 'youtube', url: `https://www.youtube.com/embed/${v}?autoplay=1` };
+    return null;
+  }
+  if (h === 'open.spotify.com') {
+    const m = /^\/(?:intl-[a-z]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]{10,30})/.exec(u.pathname);
+    if (m) return { kind: 'spotify', url: `https://open.spotify.com/embed/${m[1]}/${m[2]}` };
+  }
+  return null;
+}
+module.exports = { musicEmbed, scanOfficial, scanInstance, scanInstancesDir, scanFolder, scanKnown, copyJars, pngInfo, parseMc, loaderOf, xmx };

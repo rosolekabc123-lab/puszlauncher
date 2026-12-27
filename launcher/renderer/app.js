@@ -96,10 +96,21 @@ async function checkServer() {
 }
 let saved = 'retro'; try { saved = localStorage.getItem('theme') || 'retro'; } catch {}
 applyTheme(saved);
-refresh().then(async () => { await loadMods(); render(); checkServer(); });
+refresh().then(async () => { await loadMods(); render(); checkServer(); loadHeroSkin(); });
 
 
 // ===== Szafa =====
+let viewer = null, heroViewer = null;
+function show3d(url, slim) {
+  if (!viewer) { try { viewer = new Skin3D.Viewer($('#skinPrev')); } catch { viewer = null; } }
+  if (viewer && viewer.r) viewer.set(url, slim); else drawSkin($('#skinPrev'), url, slim);
+}
+async function loadHeroSkin() {
+  if (!S || !S.account) return;
+  const cur = await api.skinCurrent(); if (!cur.ok || !cur.skin) return;
+  if (!heroViewer) { try { heroViewer = new Skin3D.Viewer($('#heroCv'), { autoSpin: true }); } catch { heroViewer = null; } }
+  if (heroViewer && heroViewer.r) { heroViewer.set(cur.skin.dataUrl, cur.skin.variant === 'slim'); $('#heroCv').hidden = false; $('#heroSvg').style.display = 'none'; }
+}
 function drawSkin(cv, url, slim) {
   const img = new Image();
   img.onload = () => {
@@ -133,14 +144,14 @@ function renderSkins() {
 }
 function previewSel() {
   const s = skins.find((x) => x.id === skinSel); if (!s) return;
-  drawSkin($('#skinPrev'), s.dataUrl, skinVariant() === 'slim'); $('#skinPrevName').textContent = s.name;
+  show3d(s.dataUrl, skinVariant() === 'slim'); $('#skinPrevName').textContent = s.name;
 }
 async function loadWardrobe() {
   skins = await api.skinsList(); if (!skins.find((x) => x.id === skinSel)) skinSel = skins[0] ? skins[0].id : null;
   renderSkins(); previewSel();
   const cur = await api.skinCurrent();
   $('#skinPrevInfo').textContent = cur.ok ? (cur.skin ? 'Skin na koncie: ' + (cur.skin.variant === 'slim' ? 'smukły' : 'klasyczny') : 'Konto nie ma własnego skina.') : cur.error;
-  if (cur.ok && cur.skin && !skinSel) { drawSkin($('#skinPrev'), cur.skin.dataUrl, cur.skin.variant === 'slim'); $('#skinPrevName').textContent = 'Aktualny skin'; }
+  if (cur.ok && cur.skin && !skinSel) { show3d(cur.skin.dataUrl, cur.skin.variant === 'slim'); $('#skinPrevName').textContent = 'Aktualny skin'; }
 }
 $('#skinAdd').onclick = async () => { const r = await api.skinPick(); if (!r.ok) return skinMsg(r.error, false); if (r.canceled) return; skinSel = r.skin.id; skinMsg('Dodano do szafy.', true); loadWardrobe(); };
 $('#skinFromName').onclick = async () => { const r = await api.skinFromName($('#skinNick').value); if (!r.ok) return skinMsg(r.error, false); skinSel = r.skin.id; $('#skinNick').value = ''; skinMsg('Pobrano skin gracza ' + r.skin.name + '.', true); loadWardrobe(); };

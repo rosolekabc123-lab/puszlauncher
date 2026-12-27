@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "minecraft-launcher-core": "^3.18.2",
-    "msmc": "^5.0.5"
+    "msmc": "^5.0.5",
+    "@xhayper/discord-rpc": "^1.2.1"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -22,6 +23,9 @@
     "files": [
       "main.js",
       "preload.js",
+      "lib.js",
+      "modrinth.js",
+      "presets.js",
       "renderer/**/*"
     ],
     "win": {

@@ -21,6 +21,9 @@
     <button class="tab" data-page="wardrobe" title="Szafa"><svg viewBox="0 0 24 24"><path d="M12 3a2 2 0 0 1 2 2c0 1-1 1.5-2 2v1M3 18l9-9 9 9z"/></svg><span class="lbl">Szafa</span></button>
     <button class="tab" data-page="mods" title="Mody"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg><span class="lbl">Mody</span></button>
     <button class="tab" data-page="server" title="Serwer"><svg viewBox="0 0 24 24"><path d="M4 5h16v5H4zM4 14h16v5H4zM7 7.5h.01M7 16.5h.01"/></svg><span class="lbl">Serwer</span></button>
+    <button class="tab" data-page="store" title="Sklep"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1 12H5zM8 7a4 4 0 0 1 8 0"/></svg><span class="lbl">Sklep</span></button>
+    <button class="tab" data-page="addons" title="Dodatki"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M3 12h6M15 12h6M7 7l3 3M14 14l3 3"/></svg><span class="lbl">Dodatki</span></button>
+    <button class="tab" data-page="music" title="Muzyka"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/></svg><span class="lbl">Muzyka</span></button>
     <div class="grow"></div>
     <button class="tab" data-page="settings" title="Ustawienia"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span class="lbl">Ustawienia</span></button>
   </nav>
@@ -32,7 +35,8 @@
         <canvas id="world" aria-hidden="true"></canvas>
         <div class="stage-in">
           <h1 id="stageName">BRAK KONTA</h1>
-          <svg class="hero-skin" viewBox="0 0 16 32" shape-rendering="crispEdges" aria-hidden="true">
+          <canvas id="heroCv" class="hero-skin hero3d" width="200" height="300" hidden></canvas>
+          <svg class="hero-skin" id="heroSvg" viewBox="0 0 16 32" shape-rendering="crispEdges" aria-hidden="true">
             <rect x="4" y="0" width="8" height="8" fill="#e8b98c"/><rect x="3" y="0" width="10" height="3" fill="#f4f6ff"/><rect x="3" y="3" width="1" height="3" fill="#f4f6ff"/><rect x="12" y="3" width="1" height="3" fill="#f4f6ff"/>
             <rect x="5" y="4" width="2" height="2" fill="#10183a"/><rect x="9" y="4" width="2" height="2" fill="#10183a"/><rect x="6" y="6" width="4" height="1" fill="#b8704f"/>
             <rect x="4" y="8" width="8" height="12" fill="#ff8a1f"/><rect x="6" y="8" width="4" height="2" fill="#e8b98c"/><rect x="5" y="14" width="6" height="3" fill="#e0701a"/>
@@ -53,7 +57,13 @@
 
     <section class="page" id="page-profiles">
       <h2>PROFILE</h2><div class="cards" id="cardsAll"></div>
-      <button class="btn" id="addProfile">+ NOWY PROFIL</button>
+      <button class="btn" id="addProfile">+ NOWA INSTALACJA</button>
+      <div class="box form" id="newProf" hidden>
+        <label>Nazwa<input id="npName" spellcheck="false" placeholder="np. Survival 1.21.4"></label>
+        <label>Wersja Minecrafta (Fabric)<select id="npVer"></select></label>
+        <label>Pamięć RAM: <b id="npRamVal">4</b> GB<input type="range" id="npRam" min="2" max="12" step="1" value="4"></label>
+        <div class="row"><button class="btn" id="npCreate">UTWORZ</button><button class="btn ghost" id="npCancel">ANULUJ</button><button class="btn ghost" id="npDelete">USUN WYBRANA</button></div>
+      </div>
       <div class="box imp">
         <b>IMPORTUJ Z INNEGO LAUNCHERA</b>
         <p class="muted">Oficjalny launcher, TLauncher, Prism Launcher, MultiMC. Importuję nazwę, wersję gry i pamięć RAM.</p>
@@ -65,7 +75,7 @@
     <section class="page" id="page-wardrobe">
       <h2>SZAFA</h2>
       <div class="wardrobe">
-        <div class="box wd-prev"><canvas id="skinPrev" width="16" height="32"></canvas><b id="skinPrevName">—</b><small id="skinPrevInfo">Skin na koncie: sprawdzam…</small></div>
+        <div class="box wd-prev"><canvas id="skinPrev" class="skin3d" width="240" height="320"></canvas><small>Przeciągnij myszką, żeby obrócić</small><b id="skinPrevName">—</b><small id="skinPrevInfo">Skin na koncie: sprawdzam…</small></div>
         <div class="wd-side">
           <div class="row"><button class="btn" id="skinAdd">+ DODAJ SKIN (PNG)</button></div>
           <div class="row"><input id="skinNick" class="inp" placeholder="nick gracza, np. Notch" spellcheck="false"><button class="btn ghost" id="skinFromName">POBIERZ Z NICKU</button></div>
@@ -80,7 +90,39 @@
       <h2>MODY</h2>
       <p class="muted">Pliki <code>.jar</code> z folderu modów są kopiowane do gry przy każdym starcie, razem z Fabric API.</p>
       <div class="box list" id="modList"></div>
-      <div class="row"><button class="btn" id="openMods">OTWÓRZ FOLDER MODÓW</button><button class="btn ghost" id="openGame">FOLDER GRY</button></div>
+      <div class="row"><button class="btn" id="openMods">OTWORZ FOLDER MODÓW</button><button class="btn ghost" id="openGame">FOLDER GRY</button></div>
+    </section>
+    <section class="page" id="page-store">
+      <h2>SKLEP</h2>
+      <p class="muted">Instalacja: <b id="stProf">—</b> · źródło: Modrinth. Zależności modów instalują się automatycznie.</p>
+      <div class="row"><select id="stType"><option value="mod">Mody</option><option value="datapack">Datapacki</option><option value="shader">Shadery</option><option value="resourcepack">Paczki zasobów</option></select><input id="stQuery" class="inp" placeholder="Szukaj, np. Replay Mod" spellcheck="false"><button class="btn" id="stGo">SZUKAJ</button></div>
+      <div class="row" id="stWorldRow" hidden><label class="check">Świat dla datapacka <select id="stWorld"></select></label></div>
+      <div class="muted" id="stInfo"></div>
+      <div class="box list" id="stList"></div>
+      <h3>ZAINSTALOWANE</h3>
+      <div class="box list" id="stInst"></div>
+      <div class="row"><button class="btn ghost" id="stOpen">OTWORZ FOLDER INSTALACJI</button></div>
+    </section>
+    <section class="page" id="page-addons">
+      <h2>DODATKI</h2>
+      <div class="box form">
+        <b>FPS BOOSTER</b>
+        <p class="muted">Instaluje Sodium, Lithium, FerriteCore i inne mody optymalizujące oraz włącza zoptymalizowane argumenty JVM (G1GC).</p>
+        <label class="check"><input type="checkbox" id="fpsBoost"> Zoptymalizowane argumenty JVM przy starcie</label>
+        <div class="row"><button class="btn" id="fpsInstall">INSTALUJ MODY FPS</button></div>
+        <div class="muted" id="fpsMsg"></div>
+      </div>
+      <h3>DODATKI W STYLU LUNAR CLIENT</h3>
+      <div class="box list" id="lunarList"></div>
+    </section>
+    <section class="page" id="page-music">
+      <h2>MUZYKA</h2>
+      <div class="box form">
+        <p class="muted">Wklej link do playlisty YouTube lub Spotify. Odtwarzacz działa w osobnym oknie i nie obciąża launchera. Spotify odtwarza całość po zalogowaniu w tym oknie.</p>
+        <input id="musicUrl" class="inp" placeholder="https://www.youtube.com/playlist?list=… lub https://open.spotify.com/playlist/…" spellcheck="false">
+        <div class="row"><button class="btn" id="musicPlay">ODTWORZ</button><button class="btn ghost" id="musicStop">ZAMKNIJ ODTWARZACZ</button></div>
+        <div class="muted" id="musicMsg"></div>
+      </div>
     </section>
     <section class="page" id="page-server">
       <h2>SERWER</h2>
@@ -96,6 +138,12 @@
         <label>Pamięć RAM: <b id="ramVal">4</b> GB<input type="range" id="ram" min="2" max="12" step="1"></label>
         <label>Ścieżka do Javy 21 (puste = systemowa)<input id="javaPath" spellcheck="false" placeholder="C:\Program Files\Java\jdk-21\bin\javaw.exe"></label>
         <label>Motyw<select id="themeSel"><option value="retro">Retro (siatka)</option><option value="classic">Classic (jak launcher Minecrafta)</option><option value="aurora">Aurora (fiolet i turkus)</option><option value="ember">Ember (pomarańcz)</option></select></label>
+        <label>Język<select id="langSel"><option value="pl">Polski</option><option value="en">English</option></select></label>
+        <label class="check"><input type="checkbox" id="offlineOn"> Tryb offline (bez konta Microsoft, bez internetu)</label>
+        <label>Nick offline<input id="offlineName" spellcheck="false" placeholder="np. Puszek"></label>
+        <label>Discord Application ID (status Rich Presence)<input id="discordId" spellcheck="false" placeholder="z discord.com/developers/applications"></label>
+        <label class="check"><input type="checkbox" id="lowRes"> Tryb oszczędny (bez animacji i akceleracji GPU - wymaga restartu)</label>
+        <label class="check"><input type="checkbox" id="hideWhilePlaying"> Zamknij okno launchera na czas gry</label>
         <div class="row"><button class="btn" id="saveSettings">ZAPISZ</button><button class="btn ghost" id="logoutBtn">WYLOGUJ KONTO</button></div>
       </div>
     </section>
@@ -103,7 +151,7 @@
 
   <aside class="news">
     <div class="nh">▤ NEWSY</div>
-    <div class="tile t1"><span>MASZYNA</span><b>KOPIARKA ITEMÓW</b><small>Shulker + lejek + skrzynia + dźwignia</small></div>
+    <div class="tile t1"><span>MASZYNA</span><b>KOPIARKA ITEMOW</b><small>Shulker + lejek + skrzynia + dźwignia</small></div>
     <div class="tile t2"><span>SERWER</span><b id="newsSrv">anarchia.gg</b><small id="newsState">sprawdzam…</small></div>
     <div class="tile t3"><span>MOD</span><b>PUSZMENU</b><small>Prawy Shift otwiera menu modułów</small></div>
     <div class="nh">▣ TWOJE PROFILE</div>
@@ -112,7 +160,11 @@
 </div>
 <div class="statusbar"><div class="sb" id="sbText">Idle</div><button id="sbStop" title="Zatrzymaj grę">✕</button></div>
 <div class="toast" id="status" hidden><div class="bar"><div id="fill"></div></div><span id="statusText"></span></div>
+<script src="lib/three.min.js"></script>
+<script src="skin3d.js"></script>
 <script src="banner.js"></script>
 <script src="app.js"></script>
+<script src="extras.js"></script>
+<script src="i18n.js"></script>
 </body>
 </html>
