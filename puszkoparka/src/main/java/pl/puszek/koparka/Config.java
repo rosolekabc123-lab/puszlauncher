@@ -18,6 +18,7 @@ public class Config {
     public boolean hudRight = false;
     public String shopCommand = "sklepzakase";
     public String licenseKey = "";
+    public long lastSeen = 0;          // ochrona przed cofnieciem zegara
 
     private static Config inst;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

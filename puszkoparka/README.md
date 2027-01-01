@@ -1,5 +1,5 @@
 # PuszKoparka (Fabric 1.21.4, tylko klient)
-Auto-kopanie wybranej rudy, auto-sprzedaż w sklepie serwera, auto-jedzenie, menu po polsku pod **prawym Shiftem**, HUD. Licencja miesięczna (patrz `koparka-licencja/`).
+Auto-kopanie wybranej rudy, auto-sprzedaż w sklepie serwera, auto-jedzenie, menu po polsku pod **prawym Shiftem**, HUD. Licencja: 16-znakowy kod ważny przez podany czas (generowany skryptem `koparka-licencja/gen-kod.py`, bez serwera).
 
 ## Wymagania
 - Fabric Loader 0.16.10+, Fabric API, **Baritone** (`baritone-api-fabric` dla 1.21.4 – osobny plik w folderze `mods`). Kopanie to komendy `#mine`, więc bez Baritone mod nie wystartuje.

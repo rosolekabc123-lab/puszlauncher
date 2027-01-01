@@ -3,3 +3,8 @@ dist/
 build/
 .gradle/
 *.jar
+
+koparka-licencja/sekret.txt
+koparka-licencja/wydane.csv
+sekret.txt
+wydane.csv

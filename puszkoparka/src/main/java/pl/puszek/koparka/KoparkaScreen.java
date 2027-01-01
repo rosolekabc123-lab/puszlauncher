@@ -35,7 +35,7 @@ public class KoparkaScreen extends Screen {
         Config c = Config.get();
         int w = 240, x = this.width / 2 - w / 2, y = this.height / 2 - 120;
         keyField = new TextFieldWidget(this.textRenderer, x, y + 26, w - 84, 20, Text.literal("Klucz"));
-        keyField.setMaxLength(48); keyField.setText(c.licenseKey == null ? "" : c.licenseKey); keyField.setPlaceholder(Text.literal("Klucz licencji PK-XXXX-XXXX-XXXX"));
+        keyField.setMaxLength(48); keyField.setText(c.licenseKey == null ? "" : c.licenseKey); keyField.setPlaceholder(Text.literal("Kod licencji XXXX-XXXX-XXXX-XXXX"));
         addDrawableChild(keyField);
         addDrawableChild(ButtonWidget.builder(Text.literal("AKTYWUJ"), b -> License.activate(keyField.getText())).dimensions(x + w - 80, y + 26, 80, 20).build());
         startBtn = btn(x, y + 56, w, () -> { if (Bot.running()) Bot.stop(client, "Zatrzymano."); else { Bot.start(client); if (Bot.running()) close(); } });

@@ -1,5 +1,20 @@
-# Serwer licencji PuszKoparka (Cloudflare Worker, darmowy plan wystarcza)
+# Licencje PuszKoparka
 
+## PROSTA WERSJA (domyślna): kody 16-znakowe generowane u siebie, bez serwera
+1. Zainstaluj Pythona (masz). W folderze `koparka-licencja` uruchom: `python gen-kod.py 30 5` (5 kodów na 30 dni).
+2. Za pierwszym razem powstaje `sekret.txt`. Jego zawartość dodaj w GitHubie: repo → Settings → Secrets and variables → Actions → New repository secret, nazwa **PK_SECRET**. Potem uruchom budowanie ponownie (Actions → Build → Run workflow), żeby mod dostał sekret.
+3. Gracz wpisuje kod w menu moda (prawy Shift) i klika AKTYWUJ. Lista wydanych kodów zapisuje się w `wydane.csv`.
+`sekret.txt` i `wydane.csv` są w `.gitignore` - nigdy ich nie wrzucaj na GitHuba. Po zgubieniu sekretu stare kody przestaną działać.
+
+**Ograniczenia tej wersji (uczciwie):**
+- Kod nie jest przypisany do komputera - jeden kod może działać u wielu osób, jeśli go udostępnią.
+- Nie da się go cofnąć ani przedłużyć. Po miesiącu wystawiasz nowy kod.
+- Sekret siedzi w pliku moda, więc ktoś obeznany z dekompilacją może sam generować kody. Dla małej sprzedaży to zwykle wystarcza, dla większej przejdź na wersję z serwerem (niżej).
+
+---
+
+## WERSJA Z SERWEREM (opcjonalna, bezpieczniejsza): Cloudflare Worker
+Nie jest używana przez obecnego moda - to materiał na później (blokowanie, przypisanie do komputera, odnawianie). 
 ## Jednorazowa konfiguracja
 1. Na swoim komputerze (Node.js): `node gen-keys.js` – wypisze KLUCZ PUBLICZNY i KLUCZ PRYWATNY.
 2. Konto na https://dash.cloudflare.com → **Workers & Pages → Create → Worker**, nazwa np. `puszkoparka`. Wklej całą zawartość `worker.js` i zapisz (Deploy).

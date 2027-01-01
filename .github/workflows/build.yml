@@ -35,6 +35,10 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.12 }
+      - name: Wstaw sekret licencji (jesli ustawiony PK_SECRET)
+        env: { PK_SECRET: "${{ secrets.PK_SECRET }}" }
+        run: |
+          if [ -n "$PK_SECRET" ]; then sed -i "s/WKLEJ_SEKRET/$PK_SECRET/" src/main/java/pl/puszek/koparka/LicenseSecret.java; else echo "Brak PK_SECRET - mod bedzie nieskonfigurowany"; fi
       - run: gradle build
       - uses: actions/upload-artifact@v4
         with: { name: puszkoparka-jar, path: puszkoparka/build/libs/*.jar }
