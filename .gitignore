@@ -8,3 +8,4 @@ koparka-licencja/sekret.txt
 koparka-licencja/wydane.csv
 sekret.txt
 wydane.csv
+!puszkoparka/src/main/resources/META-INF/jars/*.jar

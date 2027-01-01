@@ -2,7 +2,7 @@
 Auto-kopanie wybranej rudy, auto-sprzedaż w sklepie serwera, auto-jedzenie, menu po polsku pod **prawym Shiftem**, HUD. Licencja: 16-znakowy kod ważny przez podany czas (generowany skryptem `koparka-licencja/gen-kod.py`, bez serwera).
 
 ## Wymagania
-- Fabric Loader 0.16.10+, Fabric API, **Baritone** (`baritone-api-fabric` dla 1.21.4 – osobny plik w folderze `mods`). Kopanie to komendy `#mine`, więc bez Baritone mod nie wystartuje.
+- Fabric Loader 0.16.10+ i Fabric API. **Baritone 1.13.1 jest wbudowany w mod** (jar-in-jar, LGPL-3.0, patrz `THIRD-PARTY-BARITONE-LGPL.txt`) - nie pobierasz go osobno. Jeśli masz już własny Baritone w `mods`, Fabric użyje nowszej wersji.
 - Klawisze: prawy Shift – menu, **F7** – sprzedaj od razu, **F8** – awaryjny stop (zmienisz w ustawieniach sterowania).
 
 ## Sprzedaż
