@@ -27,10 +27,12 @@ public class KoparkaClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((ctx, tick) -> hud(ctx));
     }
 
+    /** Rozmiar HUD (dla edytora) - liczony tak samo jak przy rysowaniu. */
     private static void hud(DrawContext ctx) {
         Config cfg = Config.get();
         MinecraftClient c = MinecraftClient.getInstance();
-        if (!cfg.hud || !Bot.running() || c.player == null) return;
+        if (!cfg.hud || !(Bot.running() || c.currentScreen instanceof KoparkaScreen) || c.player == null) return;
+        if (c.currentScreen instanceof KoparkaScreen ks && ks.hidesHud()) return;
         long secs = Math.max(0, (Bot.nextSellAt - System.currentTimeMillis()) / 1000);
         long up = (System.currentTimeMillis() - Bot.startedAt) / 1000;
         String[] lines = {
@@ -41,8 +43,8 @@ public class KoparkaClient implements ClientModInitializer {
             "§fCzas pracy: §e" + up / 3600 + "h " + (up / 60) % 60 + "m",
         };
         int w = 0; for (String l : lines) w = Math.max(w, c.textRenderer.getWidth(l));
-        int x = cfg.hudRight ? c.getWindow().getScaledWidth() - w - 10 : 6, y = 6;
-        ctx.fill(x - 4, y - 4, x + w + 4, y + lines.length * 11 + 2, 0x990D0D12);
+        int x = cfg.hudX, y = cfg.hudY;
+        ctx.fill(x - 4, y - 4, x + w + 4, y + lines.length * 11 + 2, (Math.max(0, Math.min(100, cfg.hudAlpha)) * 255 / 100) << 24 | 0x0D0D12);
         for (String l : lines) { ctx.drawTextWithShadow(c.textRenderer, l, x, y, 0xFFFFFF); y += 11; }
     }
 }

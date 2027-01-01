@@ -15,7 +15,7 @@ public class Config {
     public int eatBelow = 14;          // je, gdy poziom glodu (0-20) <= tej wartosci
     public boolean cleanJunk = false;  // wyrzuca TYLKO smieci z listy (bruk, ziemia...), nigdy sprzetu
     public boolean hud = true;
-    public boolean hudRight = false;
+    public int hudX = 6, hudY = 6, hudAlpha = 60; // polozenie i przezroczystosc HUD (edytor HUD w menu)
     public String shopCommand = "sklepzakase";
     public String licenseKey = "";
     public long lastSeen = 0;          // ochrona przed cofnieciem zegara

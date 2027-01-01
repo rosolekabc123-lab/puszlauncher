@@ -14,7 +14,8 @@ public record Ore(String id, String label, List<String> blocks, Item drop, List<
         new Ore("redstone", "Redstone", List.of("redstone_ore", "deepslate_redstone_ore"), Items.REDSTONE, List.of(Items.REDSTONE, Items.REDSTONE_ORE)),
         new Ore("lapis", "Lapis", List.of("lapis_ore", "deepslate_lapis_ore"), Items.LAPIS_LAZULI, List.of(Items.LAPIS_LAZULI, Items.LAPIS_ORE)),
         new Ore("diamond", "Diament", List.of("diamond_ore", "deepslate_diamond_ore"), Items.DIAMOND, List.of(Items.DIAMOND, Items.DIAMOND_ORE)),
-        new Ore("emerald", "Szmaragd", List.of("emerald_ore", "deepslate_emerald_ore"), Items.EMERALD, List.of(Items.EMERALD, Items.EMERALD_ORE))
+        new Ore("emerald", "Szmaragd", List.of("emerald_ore", "deepslate_emerald_ore"), Items.EMERALD, List.of(Items.EMERALD, Items.EMERALD_ORE)),
+        new Ore("quartz", "Kwarc", List.of("nether_quartz_ore"), Items.QUARTZ, List.of(Items.QUARTZ, Items.NETHER_QUARTZ_ORE))
     );
     public static Ore byId(String id) { for (Ore o : ALL) if (o.id.equals(id)) return o; return ALL.get(0); }
     public static Ore next(Ore o) { return ALL.get((ALL.indexOf(o) + 1) % ALL.size()); }
