@@ -71,7 +71,7 @@ public class KoparkaScreen extends Screen {
         if (page != 5) {
             rr(ctx, x0, y0, W, H, BG); rr(ctx, x0, y0, 96, H, SIDE);
             ctx.fill(x0 + 96, y0 + 8, x0 + 97, y0 + H - 8, LINE);
-            txt(ctx, "PuszKoparka", x0 + 10, y0 + 10, ACC); txt(ctx, "Automatyzacja kopania", x0 + 10, y0 + 21, MUT);
+            txt(ctx, "PuszKoparka", x0 + 10, y0 + 10, ACC); txt(ctx, "Auto-kopanie", x0 + 10, y0 + 21, MUT);
             txt(ctx, "NAWIGACJA", x0 + 10, y0 + 40, 0xFF6A6D80);
             for (int i = 0; i < PAGES.length; i++) {
                 int ty = y0 + 52 + i * 22; boolean sel = i == page;
