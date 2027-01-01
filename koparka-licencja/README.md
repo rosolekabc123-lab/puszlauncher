@@ -20,3 +20,9 @@ Pozostałe akcje (wszystkie `POST`, body `{"key":"PK-XXXX-XXXX-XXXX"}`): `/admin
 - Mod wysyła na serwer tylko: klucz, skrót SHA-256 identyfikatora komputera i losowy nonce. Serwer odsyła datę ważności podpisaną (Ed25519); mod weryfikuje podpis kluczem publicznym.
 - Przy braku internetu mod działa jeszcze do 6 h od ostatniego udanego sprawdzenia; sprawdza się też co 30 min.
 - Uczciwie: zabezpieczenie po stronie klienta zawsze da się obejść przez edycję pliku moda. Ten system wystarcza przeciwko zwykłemu dzieleniu się kluczami i fałszywym serwerom licencji, ale nie zatrzyma zdeterminowanej osoby.
+
+## Panel do generowania kluczy (Cloudflare Pages, pages.dev)
+1. **Workers & Pages → Create → Pages → Upload assets** (albo połącz repo z katalogiem `koparka-licencja/panel`). Wgraj zawartość folderu `panel/` (pliki `index.html` i `_headers`). Dostaniesz adres `https://twoja-nazwa.pages.dev`.
+2. W Workerze dodaj zmienną **ALLOWED_ORIGIN** = dokładny adres panelu, np. `https://twoja-nazwa.pages.dev` (bez ukośnika na końcu). Bez tego przeglądarka zablokuje zapytania.
+3. Otwórz panel, wpisz adres Workera i ADMIN_TOKEN → POŁĄCZ. Możesz generować klucze, blokować je, przedłużać i przenosić na inny komputer.
+Panel nie zawiera żadnych sekretów - hasło wpisujesz ręcznie i nie jest zapisywane. Adres panelu warto zachować dla siebie (strona ma noindex).

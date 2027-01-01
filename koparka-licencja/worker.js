@@ -70,12 +70,23 @@ async function admin(req, env, path) {
   return json({ ok: true, key, exp: rec.exp ? new Date(rec.exp).toISOString() : null });
 }
 
+// CORS tylko dla panelu admina i tylko z adresu z zmiennej ALLOWED_ORIGIN (np. https://twoj-panel.pages.dev). /verify (mod) nie potrzebuje CORS.
+function withCors(res, req, env) {
+  const o = req.headers.get('origin');
+  if (!o || !env.ALLOWED_ORIGIN || o !== env.ALLOWED_ORIGIN) return res;
+  const h = new Headers(res.headers);
+  h.set('access-control-allow-origin', o); h.set('vary', 'origin');
+  h.set('access-control-allow-headers', 'authorization, content-type'); h.set('access-control-allow-methods', 'GET, POST, OPTIONS');
+  return new Response(res.body, { status: res.status, headers: h });
+}
+
 export default {
   async fetch(req, env) {
     const path = new URL(req.url).pathname;
     try {
+      if (req.method === 'OPTIONS' && path.startsWith('/admin/')) return withCors(new Response(null, { status: 204 }), req, env);
       if (req.method === 'POST' && path === '/verify') return await verify(req, env);
-      if (path.startsWith('/admin/')) return await admin(req, env, path);
+      if (path.startsWith('/admin/')) return withCors(await admin(req, env, path), req, env);
       return json({ ok: true, service: 'puszkoparka-licencja' });
     } catch (e) { return json({ ok: false, error: 'Blad serwera.' }, 500); }
   },
