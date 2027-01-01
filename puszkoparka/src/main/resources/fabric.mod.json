@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "puszkoparka",
+  "version": "${version}",
+  "name": "PuszKoparka",
+  "description": "Auto-kopanie (przez Baritone), auto-sprzedaz, auto-jedzenie. Licencja miesieczna.",
+  "authors": ["PUSZEKPLYT"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": { "client": ["pl.puszek.koparka.KoparkaClient"] },
+  "depends": { "fabricloader": ">=0.16.10", "minecraft": "1.21.4", "java": ">=21", "fabric-api": "*" },
+  "suggests": { "baritone": "*" }
+}
